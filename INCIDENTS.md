@@ -150,3 +150,43 @@ All eleven automated tests passed.
 The migration was verified using an in-memory
 database. Production migration and fresh seed
 execution have not yet been independently verified.
+
+## Incident 6: Duplicate Leads and Thank-You Emails
+
+### Investigation
+Inspected the public enquiry endpoint, frontend
+submission ID handling, database schema and mailer.
+
+### Root Cause
+The backend did not enforce submission ID uniqueness.
+Concurrent requests could create duplicate leads
+and trigger multiple thank-you emails.
+Emails were sent before database insertion.
+
+### Fix
+Created migration 005_unique_submission_id.sql
+to enforce unique submission IDs at database level.
+
+Updated the enquiry endpoint to insert the lead
+before sending the thank-you email.
+
+Repeated submissions return the existing lead ID
+without sending another email.
+
+### Testing
+Added a concurrent submission regression test
+in test/idempotency.test.js using Promise.all.
+
+Before fix:
+Two leads were created instead of one.
+
+After fix:
+The regression test verifies one lead, one email
+and the same lead ID for repeated submissions.
+
+### Limitation
+Email provider failure and automatic retry handling
+are not implemented.
+Requests without submission IDs are not deduplicated.
+Existing production duplicate IDs require checking
+before applying the unique index.
