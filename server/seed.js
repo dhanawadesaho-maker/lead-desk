@@ -15,11 +15,23 @@ const users = [
   [4, 'Kabir Singh', 'kabir@leaddesk.example', 'member', 'sales'],
   [5, 'Neha Iyer', 'neha@leaddesk.example', 'member', 'accounts'],
 ];
-const insertUser = db.prepare('INSERT INTO users (id, name, email, role, team) VALUES (?, ?, ?, ?, ?)');
+
+const insertUser = db.prepare(
+  'INSERT INTO users (id, name, email, role, team) VALUES (?, ?, ?, ?, ?)'
+);
+
 for (const u of users) insertUser.run(...u);
 
-const firstNames = ['Aarav', 'Diya', 'Ishaan', 'Kavya', 'Rohan', 'Sara', 'Vikram', 'Zoya', 'Arjun', 'Anika'];
-const lastNames = ['Kapoor', 'Nair', 'Joshi', 'Desai', 'Bose', 'Reddy', 'Malhotra', 'Pillai'];
+const firstNames = [
+  'Aarav', 'Diya', 'Ishaan', 'Kavya', 'Rohan',
+  'Sara', 'Vikram', 'Zoya', 'Arjun', 'Anika'
+];
+
+const lastNames = [
+  'Kapoor', 'Nair', 'Joshi', 'Desai',
+  'Bose', 'Reddy', 'Malhotra', 'Pillai'
+];
+
 const messages = [
   'Looking for a quote on a website redesign.',
   'Can you share your pricing for monthly social media?',
@@ -30,27 +42,22 @@ const messages = [
 ];
 
 const insertLead = db.prepare(
-  'INSERT INTO leads (name, email, phone, message, team, owner_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  'INSERT INTO leads (name, email, phone, message, team, owner_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
 );
-for (let n = 0; n < i % 3; n++) {
-  const text = `Follow-up ${n + 1}: called, waiting on a reply.`;
 
-  insertNote.run(
-    lastInsertRowid,
-    team === 'sales' ? 2 : 3,
-    text,
-    text,
-    created
-  );
-}
+const insertNote = db.prepare(
+  'INSERT INTO notes (lead_id, author_id, body, content, created_at) VALUES (?, ?, ?, ?, ?)'
+);
 
 const now = Date.now();
+
 for (let i = 0; i < 400; i++) {
   const first = firstNames[i % firstNames.length];
   const last = lastNames[(i * 7) % lastNames.length];
   const team = i % 3 === 0 ? 'accounts' : 'sales';
   const owners = team === 'sales' ? [2, 4, null] : [3, 5, null];
   const created = new Date(now - i * 97 * 60 * 1000).toISOString();
+
   const { lastInsertRowid } = insertLead.run(
     `${first} ${last}`,
     `${first}.${last}${i}@mail.example`.toLowerCase(),
@@ -58,10 +65,19 @@ for (let i = 0; i < 400; i++) {
     messages[i % messages.length],
     team,
     owners[i % owners.length],
-    created,
+    created
   );
+
   for (let n = 0; n < i % 3; n++) {
-    insertNote.run(lastInsertRowid, team === 'sales' ? 2 : 3, `Follow-up ${n + 1}: called, waiting on a reply.`, created);
+    const text = `Follow-up ${n + 1}: called, waiting on a reply.`;
+
+    insertNote.run(
+      lastInsertRowid,
+      team === 'sales' ? 2 : 3,
+      text,
+      text,
+      created
+    );
   }
 }
 

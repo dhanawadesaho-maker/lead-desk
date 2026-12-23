@@ -190,3 +190,16 @@ are not implemented.
 Requests without submission IDs are not deduplicated.
 Existing production duplicate IDs require checking
 before applying the unique index.
+
+## Final Verification: Seed Script Correction
+
+Fresh database testing exposed a ReferenceError
+because the notes loop was outside the lead loop.
+
+Corrected the loop placement while preserving
+the original sample data generation logic.
+
+Verification results:
+- Fresh seed execution successful.
+- Missing note content: 0.
+- Automated tests: 12 passed, 0 failed.
