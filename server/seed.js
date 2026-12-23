@@ -32,7 +32,17 @@ const messages = [
 const insertLead = db.prepare(
   'INSERT INTO leads (name, email, phone, message, team, owner_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
 );
-const insertNote = db.prepare('INSERT INTO notes (lead_id, author_id, body, created_at) VALUES (?, ?, ?, ?)');
+for (let n = 0; n < i % 3; n++) {
+  const text = `Follow-up ${n + 1}: called, waiting on a reply.`;
+
+  insertNote.run(
+    lastInsertRowid,
+    team === 'sales' ? 2 : 3,
+    text,
+    text,
+    created
+  );
+}
 
 const now = Date.now();
 for (let i = 0; i < 400; i++) {

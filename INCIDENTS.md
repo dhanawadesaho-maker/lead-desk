@@ -110,3 +110,43 @@ All ten automated tests passed.
 ### Limitation
 Additional administrator and member permission
 combinations require further testing.
+
+## Incident 5: Missing Notes After Database Migration
+
+### Investigation
+Inspected the existing database migrations, notes
+API and database seed script.
+
+### Root Cause
+Migration 003 used WHERE content IS NOT NULL
+instead of WHERE content IS NULL.
+Existing notes were therefore not copied from
+the body column into the new content column.
+
+The seed script also populated only the body column.
+
+### Fix
+Created migration 004_restore_notes_content.sql
+to restore missing note content without overwriting
+existing non-null content.
+
+Updated the seed script to populate both body
+and content columns.
+
+Existing migration files were left unchanged.
+
+### Testing
+Added a regression test in test/migration.test.js.
+
+Before migration fix:
+Expected Customer interested but received NULL.
+
+After migration fix:
+Missing legacy content was restored and existing
+updated content was preserved.
+All eleven automated tests passed.
+
+### Limitation
+The migration was verified using an in-memory
+database. Production migration and fresh seed
+execution have not yet been independently verified.
