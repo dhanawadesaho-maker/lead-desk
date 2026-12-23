@@ -74,3 +74,39 @@ All eight automated tests passed.
 The test measures query preparations, not production
 response time. Detailed owner name, notes count and
 non-admin response correctness require further testing.
+
+## Incident 4: Incorrect Team Access
+
+### Investigation
+I inspected server/lib/access.js and the lead details
+and notes endpoints in server/app.js.
+
+### Root Cause
+Managers and administrators shared the same unrestricted
+access condition. Individual lead details and notes
+endpoints also lacked lead-level authorization checks.
+
+### Fix
+Separated administrator and manager access rules.
+Managers are now restricted to their own team.
+Applied leadScope authorization to individual lead
+details and notes creation endpoints.
+Unauthorized lead requests return HTTP 404.
+
+### Testing
+Added two regression tests in test/access.test.js
+covering manager list filtering and unauthorized
+lead details and notes access.
+
+### Result
+Before fix: Manager received 2 leads instead of 1.
+Before endpoint fix: Unauthorized details returned 200
+instead of 404.
+
+After fix: Both regression tests passed.
+Unauthorized notes are rejected and not saved.
+All ten automated tests passed.
+
+### Limitation
+Additional administrator and member permission
+combinations require further testing.
