@@ -40,3 +40,37 @@ All seven automated tests passed.
 
 ### Limitation
 Midnight rollover and live AWS Lambda behavior have not been independently verified.
+
+## Incident 3: Slow Leads List
+
+### Investigation
+I inspected the GET /api/leads endpoint and found that
+separate database queries were executed for each lead
+to retrieve its owner name and notes count.
+
+### Root Cause
+The endpoint suffered from the N+1 query problem.
+The number of database queries increased with the
+number of leads.
+
+### Fix
+Replaced the per-lead queries with a single SQL query
+using LEFT JOIN, COUNT and GROUP BY.
+
+Preserved existing access filtering and descending
+creation date ordering.
+
+### Testing
+Added test/performance.test.js with 100 assigned leads
+to measure database query preparations.
+
+### Result
+Before fix: 202 query preparations - FAILED.
+After fix: 2 query preparations - PASSED.
+Reduction: 99.01 percent.
+All eight automated tests passed.
+
+### Limitation
+The test measures query preparations, not production
+response time. Detailed owner name, notes count and
+non-admin response correctness require further testing.
